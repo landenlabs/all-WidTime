@@ -1,7 +1,7 @@
 <table border="0">
   <tr>
     <td>
-      <!-- VERSION -->v6.12.02<br>
+      <!-- VERSION -->v6.12.03<br>
       <!-- DATE -->02-Dec-2026<br>
       Android (Java)<br>
       <a href="https://github.com/landenlabs/all-WidTime">Repo</a>
