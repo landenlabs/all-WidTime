@@ -42,6 +42,17 @@
     <string name="low_battery_alert_help">Sounds once when the battery drops below 20% while unplugged. It won\'t sound again until the battery has been charged above 30%. Uses the notification volume; vibrates instead when the phone is on vibrate, and stays quiet on silent. Set per widget: sounds once if any widget has it on.</string>
     <string name="boot_tone_label">Chime when the phone has started</string>
     <string name="boot_tone_help">After a restart, plays a short chime once the phone reaches the lock screen and is ready to use, with a brief \"Phone restarted\" notification. Uses the notification volume, so it is silent on vibrate, silent or Do Not Disturb; the sound can be changed in the \"Restart chime\" notification settings. Needs notifications allowed. Set per widget: plays once if any widget has it on.</string>
+    <!-- System-played charging sounds (SystemSound). -->
+    <string name="channel_alarm_sound">Charger disconnected alarm sound</string>
+    <string name="channel_alarm_sound_desc">The unplug alarm\'s sound: your alarm sound, at the alarm volume</string>
+    <string name="channel_ping">Charging pings</string>
+    <string name="channel_ping_desc">Short ping while charging</string>
+    <string name="channel_low_battery">Low battery beep</string>
+    <string name="channel_low_battery_desc">Beeps (or buzzes on vibrate) when the battery drops below 20% while unplugged</string>
+    <string name="ping_title">Charging</string>
+    <string name="ping_text">Charging ping</string>
+    <string name="low_battery_title">Battery low</string>
+    <string name="low_battery_text">Below 20% and not charging</string>
     <string name="channel_boot_chime">Restart chime</string>
     <string name="channel_boot_chime_desc">Short chime when the phone has restarted and is ready to use</string>
     <string name="boot_chime_title">Phone restarted</string>

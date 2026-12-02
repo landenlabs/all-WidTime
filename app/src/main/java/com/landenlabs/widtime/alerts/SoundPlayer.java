@@ -22,7 +22,12 @@ import android.os.VibratorManager;
 
 import com.landenlabs.widtime.util.ChargeLogic;
 
-/** Plays the short charging ping and the 5-second unplug alarm, keeping the CPU awake meanwhile. */
+/**
+ * Plays the short charging ping, the low battery beep and the 5-second unplug alarm, keeping the
+ * CPU awake meanwhile. Each is a system-played notification sound first ({@link SystemSound}),
+ * because Android 17 mutes this app's own audio while it is in the background; it is played here
+ * directly only when notifications are off.
+ */
 final class SoundPlayer {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -40,6 +45,9 @@ final class SoundPlayer {
 
     /** Short double "ping" on the notification stream, so it follows the notification volume. */
     static void playPing(Context context) {
+        if (SystemSound.playPing(context)) {
+            return;
+        }
         wakeFor(context, PING_MILLIS + 1000);
         try {
             ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90);
@@ -56,6 +64,9 @@ final class SoundPlayer {
      * and nothing on silent.
      */
     static void playLowBattery(Context context) {
+        if (SystemSound.playLowBattery(context)) {
+            return; // The channel follows the ringer mode itself (sound / vibrate / nothing).
+        }
         wakeFor(context, LOW_BATTERY_MILLIS + 1000);
         AudioManager audio = context.getSystemService(AudioManager.class);
         int mode = audio != null ? audio.getRingerMode() : AudioManager.RINGER_MODE_NORMAL;
@@ -101,7 +112,10 @@ final class SoundPlayer {
 
     /** The same alarm sound as {@link #playAlarm(Context)}, cut to {@code millis} (settings preview). */
     static synchronized void playAlarm(Context context, long millis) {
-        stopAlarm();
+        stopAlarm(context);
+        if (SystemSound.playAlarm(context, millis)) {
+            return; // The system ends the sound after millis (notification timeout).
+        }
         wakeFor(context, millis + 1000);
         Context app = context.getApplicationContext();
         Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
@@ -128,7 +142,13 @@ final class SoundPlayer {
         MAIN.postDelayed(STOP_ALARM, millis);
     }
 
-    static synchronized void stopAlarm() {
+    static synchronized void stopAlarm(Context context) {
+        SystemSound.stopAlarm(context);
+        stopAlarm();
+    }
+
+    /** Stops the directly played alarm (also its own timer's callback). */
+    private static synchronized void stopAlarm() {
         MAIN.removeCallbacks(STOP_ALARM);
         if (alarmPlayer != null) {
             try {

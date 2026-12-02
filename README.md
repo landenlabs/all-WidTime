@@ -72,8 +72,7 @@ sounds if the charger is unplugged.
   the whole widget becomes one large battery bar: 80% of the widget's width and height, over a
   dark textured track, with the percent in large text across the middle. It stays up while
   charging, when the bar turns a brighter shade and shows ⚡. Charging pings, speech and the
-  unplug alarm still work, and the alarm takes over the widget while it sounds. Tap the widget
-  to open settings.
+  unplug alarm still work, and the alarm takes over the widget while it sounds.
 
 **Charging pings and unplug alarm** (optional, off by default; turn on under **Charging**)
 - While charging, the widget shows battery level, charge speed (slow, fast, super fast),
@@ -105,7 +104,83 @@ sounds if the charger is unplugged.
 
 **Boot chime** (optional, off by default; under **Charging**)
 - After a restart, plays a short chime once the phone reaches the lock screen and is ready to
-  use. It follows the notification volume, so it is silent on vibrate or silent.
+  use, with a brief "Phone restarted" notification. It follows the notification volume, so it
+  is silent on vibrate, silent or Do Not Disturb.
+
+**Widget shortcuts**
+- Tapping the widget (clocks, battery bars or charging text) opens a small popup over it with
+  this widget's **Settings**, the device's **Date & time** settings and the battery screens the
+  device has (battery usage, history, saver, adaptive battery, per-app battery, Samsung Device
+  Care). Buttons for screens a device doesn't have are left out. The alarm panel and the
+  charging bell keep their own tap actions.
+
+### Sounds and notifications
+
+Most of the app's sounds are played by Android as **notification sounds**, not by the app
+itself. This section explains why, how each sound behaves, and what users can break.
+
+**Why**
+- **Android 17 audio hardening.** Android mutes audio played by an app in the background unless
+  its foreground service was started while the app was on screen. The charger monitor is
+  started from boot and from app updates, so its own audio was muted: the unplug alarm screen
+  appeared but made no sound. A notification's sound is played by the system, so it isn't
+  affected. (Android 16 only logs it: `AudioHardening background playback would be muted`.)
+  Toggling a setting restarted the service from the settings screen, which is why the alarm
+  worked again after a toggle, until the next reboot or update.
+- **Pixel "avalanche" polite notifications.** For a while after boot, Pixel mutes notification
+  sounds except for exempt categories (alarm, reminder, event, call). The boot chime is
+  therefore posted as a *reminder*, which still respects Do Not Disturb by default.
+- **Spoken battery %** needs neither: the text-to-speech engine plays the speech in its own
+  process, so it is heard even when the app's own audio would be muted.
+
+**How each sound is played**
+
+| Sound | Played as | Channel (Settings > Notifications) | Notification shown |
+|---|---|---|---|
+| Unplug alarm | notification sound, user's **alarm** sound on the alarm stream, repeated for 5 s every 5 min | *Charger disconnected alarm sound* | for the 5 s it sounds, plus the separate *Charger disconnected alarm* notice with **Stop** and the alarm screen |
+| Charging ping | notification sound (`res/raw/charge_ping.wav`) | *Charging pings* | about 2 s |
+| Low battery beep | notification sound (`res/raw/low_battery.wav`); vibrates on vibrate mode | *Low battery beep* | about 2 s |
+| Boot chime | notification sound (`res/raw/boot_chime.wav`), category reminder | *Restart chime* | "Phone restarted", 15 s, also on the lock screen |
+| Spoken battery % | text-to-speech, notification volume | none | none |
+| Settings previews | played directly by the app (the screen is in the foreground) | none | none |
+
+The channels are created when the matching feature is turned on. A channel's sound can't be
+changed by the app after it is created (only by the user), so a change of sound means a new
+channel id. The `.wav` files are referenced by name (`android.resource://…/raw/<name>`, which
+stays valid across app updates) and are kept in release builds by `res/raw/keep.xml`.
+`SystemSound` and `BootTone` hold the code.
+
+**What users can change, and what happens**
+
+| User action | Notification | Sound |
+|---|---|---|
+| Swipes away a sound notification while it plays | removed | stops. For the alarm, only the current 5 s burst stops; the next one plays 5 min later |
+| Hides notifications on the lock screen (system setting) | not on the lock screen | still plays |
+| Sets a channel to Silent or Minimized | stays in the shade, quietly | none |
+| Turns a channel off, or all of the app's notifications off, or denies the notification permission | none | the app plays the sound itself instead: heard on Android 16 and older, **muted on Android 17** after a reboot or update |
+| Do Not Disturb | per the user's DND settings (alarms are normally allowed, reminders not) | per DND |
+| Swipes away the *Charger disconnected alarm* notice | removed | the alarm keeps repeating; stop it from the widget or by plugging in |
+
+A sound can't play without its notification: Android only plays sounds for channels that also
+show the notification. The short sound notifications remove themselves, so they don't pile up.
+
+**Known issues**
+- On Android 17, a user who silences the *Charger disconnected alarm sound* channel by
+  mistake gets an alarm screen with no sound. The settings screen doesn't warn about this yet.
+- Pixel's notification cooldown may play repeated pings more quietly.
+- The low battery beep and the pings are plain status notifications, so they are muted if
+  they happen during the post-boot avalanche window.
+
+**Checking on a device** (`adb logcat`)
+- `AudioHardening background playback muted for com.landenlabs.widtime`: the app's own audio
+  was muted (Android 17).
+- `RingtonePlayer play uri=android.resource://com.landenlabs.widtime/raw/…`: the system played
+  one of the app's notification sounds.
+- `notification_alert [0|com.landenlabs.widtime|<id>|…, buzz, beep, blink, politeness, reason, …]`:
+  `beep=1` means the sound played. `politeness=2` with a nonzero reason means it was muted, and
+  `StrategyAvalanche: active true` (with `persist.log.tag.NotifAttentionHelper` set to VERBOSE
+  before boot) shows the avalanche window. Notification ids: 41 boot chime, 42 alarm sound,
+  43 ping, 44 low battery.
 
 ---
 
@@ -116,7 +191,9 @@ sounds if the charger is unplugged.
   with the free [Open-Meteo geocoding API](https://open-meteo.com/en/docs/geocoding-api)
   (GeoNames data, CC BY 4.0). Offline, a built-in list of major cities is used.
 - Permissions: notifications, exact alarms (Alarms & reminders), foreground service, full-screen
-  alarm, wake lock and start at boot, all used only by the charging pings and the unplug alarm.
+  alarm, wake lock and start at boot, all used only by the charging sounds, the unplug alarm and
+  the boot chime. Notifications must be allowed for the sounds to play reliably (see
+  [Sounds and notifications](#sounds-and-notifications)).
 - Only the typed city name is sent, to Open-Meteo. See the [privacy policy](https://landenlabs.github.io/all-WidTime/privacy-policy.html).
 
 ### Setup
@@ -127,7 +204,7 @@ sounds if the charger is unplugged.
 4. On Android 14 and newer, exact alarms are off by default. If **Charging** shows "Exact alarms
    are off", tap **Allow exact alarms** so the pings and unplug alarm play on time. Without it
    they still work but can be several minutes late.
-5. Tap **Save**. To change the settings later, tap the widget.
+5. Tap **Save**. To change the settings later, tap the widget, then **Settings**.
 
 ### Building
 

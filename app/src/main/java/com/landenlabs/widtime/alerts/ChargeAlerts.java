@@ -245,6 +245,7 @@ public final class ChargeAlerts {
             }
         }
         if (alerts || (widgets && (getSpeakStep(context) > 0 || isLowBatteryAlertEnabled(context)))) {
+            SystemSound.createChannels(context); // Listed in notification settings once a sound is on.
             try {
                 ContextCompat.startForegroundService(context, service);
             } catch (IllegalStateException ignored) {
@@ -429,7 +430,7 @@ public final class ChargeAlerts {
     public static void stopAlarm(Context context) {
         prefs(context).edit().putBoolean(KEY_ALARM, false).apply();
         cancel(context, ACTION_ALARM);
-        SoundPlayer.stopAlarm();
+        SoundPlayer.stopAlarm(context);
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ALARM);
         TimeWidgetProvider.refreshAll(context);
     }

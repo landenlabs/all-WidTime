@@ -88,7 +88,10 @@ public final class BootTone extends BroadcastReceiver {
                 .setSmallIcon(android.R.drawable.ic_popup_reminder)
                 .setContentTitle(context.getString(R.string.boot_chime_title))
                 .setContentText(context.getString(R.string.boot_chime_text))
-                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                // Reminder, not status: Pixel's "avalanche" polite notifications mute sounds
+                // for a while after boot, except for exempt categories (alarm, reminder,
+                // event, calls). Reminder still respects Do Not Disturb by default.
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setTimeoutAfter(NOTIFICATION_TIMEOUT_MILLIS)
                 .setAutoCancel(true);
