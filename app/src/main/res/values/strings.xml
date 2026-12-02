@@ -122,6 +122,18 @@
     <string name="hex_hint" translatable="false">#RRGGBB</string>
     <string name="expanded">Expanded</string>
     <string name="collapsed">Collapsed</string>
+    <!-- Collapsed section summaries -->
+    <plurals name="summary_cities">
+        <item quantity="one">%1$d city</item>
+        <item quantity="other">%1$d cities</item>
+    </plurals>
+    <plurals name="summary_hidden_cities">
+        <item quantity="one">%1$d hidden</item>
+        <item quantity="other">%1$d hidden</item>
+    </plurals>
+    <string name="summary_percent">%1$d%%</string>
+    <string name="summary_bg_color">Background color %1$s</string>
+    <string name="summary_off">Off</string>
     <string name="color_white">White</string>
     <string name="color_black">Black</string>
     <string name="color_yellow">Yellow</string>

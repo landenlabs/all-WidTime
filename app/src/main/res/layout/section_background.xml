@@ -12,6 +12,11 @@
             style="@style/SectionTitleStyle"
             android:text="@string/section_background" />
 
+        <!-- Filled in code (SectionSummary); shown only while the section is collapsed. -->
+        <LinearLayout
+            android:id="@+id/background_summary"
+            style="@style/SectionSummaryStyle" />
+
         <ImageView
             android:id="@+id/background_chevron"
             style="@style/SectionChevronStyle"

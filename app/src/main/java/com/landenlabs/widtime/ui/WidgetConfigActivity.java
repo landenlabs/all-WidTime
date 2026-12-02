@@ -155,10 +155,14 @@ public class WidgetConfigActivity extends AppCompatActivity implements CityListA
 
         openedPrefs = WidgetPrefs.snapshot(this, widgetId);
 
-        CollapsibleSection.bind(this, R.id.cities_header, R.id.cities_body, R.id.cities_chevron, "cities", true);
-        CollapsibleSection.bind(this, R.id.background_header, R.id.background_body, R.id.background_chevron, "background", true);
-        CollapsibleSection.bind(this, R.id.battery_header, R.id.battery_body, R.id.battery_chevron, "battery", true);
-        CollapsibleSection.bind(this, R.id.charging_header, R.id.charging_body, R.id.charging_chevron, "charging", true);
+        CollapsibleSection.bind(this, R.id.cities_header, R.id.cities_body, R.id.cities_chevron,
+                R.id.cities_summary, "cities", true);
+        CollapsibleSection.bind(this, R.id.background_header, R.id.background_body, R.id.background_chevron,
+                R.id.background_summary, "background", true);
+        CollapsibleSection.bind(this, R.id.battery_header, R.id.battery_body, R.id.battery_chevron,
+                R.id.battery_summary, "battery", true);
+        CollapsibleSection.bind(this, R.id.charging_header, R.id.charging_body, R.id.charging_chevron,
+                R.id.charging_summary, "charging", true);
 
         setUpCityList();
         setUpBackground();
@@ -595,6 +599,66 @@ public class WidgetConfigActivity extends AppCompatActivity implements CityListA
     private void saved() {
         TimeWidgetProvider.updateAppWidget(this, AppWidgetManager.getInstance(this), widgetId);
         undoButton.setEnabled(true);
+        updateSummaries();
+    }
+
+    /** Rebuilds the collapsed-section summaries from the controls' current values. */
+    private void updateSummaries() {
+        int hidden = 0;
+        for (CityEntry e : entries) {
+            if (!e.visible) {
+                hidden++;
+            }
+        }
+        SectionSummary cities = SectionSummary.begin(findViewById(R.id.cities_summary))
+                .text(getResources().getQuantityString(R.plurals.summary_cities, entries.size(), entries.size()));
+        if (hidden > 0) {
+            String hiddenText = getResources().getQuantityString(R.plurals.summary_hidden_cities, hidden, hidden);
+            cities.iconText(R.drawable.ic_visibility_off, hiddenText, String.valueOf(hidden));
+        }
+        cities.done();
+
+        int alphaPercent = Math.round(((backgroundColor >>> 24) & 0xFF) * 100f / 255f);
+        SectionSummary.begin(findViewById(R.id.background_summary))
+                .colorDot(backgroundColor, getString(R.string.summary_bg_color, hex(backgroundColor)))
+                .text(getString(R.string.summary_percent, alphaPercent))
+                .done();
+
+        SectionSummary battery = SectionSummary.begin(findViewById(R.id.battery_summary));
+        if (showBatteryBar.isChecked()) {
+            battery.iconText(R.drawable.ic_battery_full, getString(R.string.battery_bar_label), "%");
+        }
+        if (showTimeLeftBar.isChecked()) {
+            battery.icon(R.drawable.ic_schedule, R.string.time_left_bar_label);
+        }
+        if (showTempBar.isChecked()) {
+            battery.icon(R.drawable.ic_thermostat, R.string.temp_bar_label);
+        }
+        if (lowBatteryAlert.isChecked()) {
+            battery.icon(R.drawable.ic_battery_alert, R.string.low_battery_alert_label);
+        }
+        battery.done();
+
+        SectionSummary charging = SectionSummary.begin(findViewById(R.id.charging_summary));
+        if (chargeAlerts.isChecked()) {
+            charging.icon(R.drawable.ic_graphic_eq, R.string.charge_alerts_label);
+        }
+        int step = ChargeLogic.SPEAK_STEPS[Math.max(0, speakStep.getSelectedItemPosition())];
+        if (step > 0) {
+            charging.iconText(R.drawable.ic_record_voice_over,
+                    getString(R.string.speak_label) + " " + getString(R.string.speak_step, step),
+                    getString(R.string.summary_percent, step));
+        }
+        if (bootTone.isChecked()) {
+            charging.icon(R.drawable.ic_power, R.string.boot_tone_label);
+        }
+        if (showWatchBattery.isChecked()) {
+            charging.icon(R.drawable.ic_watch, R.string.show_watch_battery_label);
+        }
+        if (watchFullAlert.isChecked()) {
+            charging.icon(R.drawable.ic_bell, R.string.watch_full_alert_label);
+        }
+        charging.done();
     }
 
     /** Fills every control from storage. Used on open and by Undo. */
@@ -626,6 +690,7 @@ public class WidgetConfigActivity extends AppCompatActivity implements CityListA
             watchFullAlert.setChecked(WidgetPrefs.getWatchFullAlert(this, widgetId));
             updateWatchStatus();
             updateExactAlarmRow();
+            updateSummaries();
         } finally {
             binding = false;
         }
