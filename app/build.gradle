@@ -10,8 +10,8 @@ android {
         applicationId = "com.landenlabs.widtime"
         minSdk = 26
         targetSdk = 37
-        versionCode = 61201
-        versionName = "6.12.01"
+        versionCode = 61202
+        versionName = "6.12.02"
     }
 
     // Release signing is opt-in so a plain `assembleRelease` still works (unsigned)
