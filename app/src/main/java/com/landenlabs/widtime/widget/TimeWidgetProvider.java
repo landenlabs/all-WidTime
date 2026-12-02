@@ -12,8 +12,10 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -38,6 +40,31 @@ public class TimeWidgetProvider extends AppWidgetProvider {
 
     private static final String ACTION_TICK = "com.landenlabs.widtime.ACTION_TICK";
     private static final long TICK_INTERVAL_MILLIS = 60_000L;
+    /** widget_time.xml: the top battery bar's height (BatteryBarStyle) and the content padding. */
+    private static final float BATTERY_BAR_DP = 6f;
+    private static final float CONTENT_PADDING_DP = 4f;
+
+    /** Resized: the charging text is fitted to the new height. */
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int widgetId,
+                                          Bundle newOptions) {
+        updateAppWidget(context, appWidgetManager, widgetId);
+    }
+
+    /**
+     * The widget's current height in dp, or 0 if the launcher hasn't reported it. Launchers
+     * report MAX_HEIGHT as the portrait height and MIN_HEIGHT as the landscape height.
+     */
+    private static float widgetHeightDp(Context context, int widgetId) {
+        Bundle options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId);
+        if (options == null) {
+            return 0f;
+        }
+        boolean portrait = context.getResources().getConfiguration().orientation
+                != Configuration.ORIENTATION_LANDSCAPE;
+        return options.getInt(portrait ? AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
+                : AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+    }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -54,11 +81,16 @@ public class TimeWidgetProvider extends AppWidgetProvider {
         if (ACTION_TICK.equals(intent.getAction())) {
             AppWidgetManager manager = AppWidgetManager.getInstance(context);
             int[] ids = manager.getAppWidgetIds(new ComponentName(context, TimeWidgetProvider.class));
-            if (ids.length > 0) {
+            if (ids.length == 0) {
+                cancelTick(context);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Inline rows: a full update carries the new times (see updateAppWidget).
+                for (int id : ids) {
+                    updateAppWidget(context, manager, id);
+                }
+            } else {
                 manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
                 refreshAll(context);
-            } else {
-                cancelTick(context);
             }
         }
     }
@@ -90,10 +122,26 @@ public class TimeWidgetProvider extends AppWidgetProvider {
         applyDynamicState(context, views, widgetId, BatteryStatus.refresh(context), ChargingInfo.read(context),
                 ChargeAlerts.isAlarmActive(context, widgetId));
 
-        Intent serviceIntent = new Intent(context, CityRemoteViewsService.class);
-        serviceIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
-        serviceIntent.setData(Uri.parse("widtime://widget/" + widgetId));
-        views.setRemoteAdapter(R.id.widget_list, serviceIntent);
+        boolean inlineRows = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+        if (inlineRows) {
+            // Rows travel inside this update. With the older service adapter, Android 15+
+            // converts the list in the background, and a list refresh right after an update can
+            // re-send the widget's previous views over the new ones (the widget then showed old
+            // settings for up to a few minutes).
+            RemoteViews.RemoteCollectionItems.Builder rows = new RemoteViews.RemoteCollectionItems.Builder()
+                    .setViewTypeCount(1)
+                    .setHasStableIds(false);
+            List<CityEntry> cities = WidgetPrefs.getVisibleCities(context, widgetId);
+            for (int i = 0; i < cities.size(); i++) {
+                rows.addItem(i, CityRemoteViewsFactory.buildRow(context, cities.get(i)));
+            }
+            views.setRemoteAdapter(R.id.widget_list, rows.build());
+        } else {
+            Intent serviceIntent = new Intent(context, CityRemoteViewsService.class);
+            serviceIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+            serviceIntent.setData(Uri.parse("widtime://widget/" + widgetId));
+            views.setRemoteAdapter(R.id.widget_list, serviceIntent);
+        }
         views.setEmptyView(R.id.widget_list, R.id.widget_empty_view);
 
         // Any tap (cities, battery bars, charging text) opens the shortcut popup: this widget's
@@ -106,7 +154,9 @@ public class TimeWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.charging_bell, ChargeAlerts.toggleMuteIntent(context));
 
         appWidgetManager.updateAppWidget(widgetId, views);
-        appWidgetManager.notifyAppWidgetViewDataChanged(widgetId, R.id.widget_list);
+        if (!inlineRows) {
+            appWidgetManager.notifyAppWidgetViewDataChanged(widgetId, R.id.widget_list);
+        }
     }
 
     /**
@@ -174,12 +224,19 @@ public class TimeWidgetProvider extends AppWidgetProvider {
                     charging.full ? R.string.charged_headline : R.string.charging_headline,
                     Math.max(charging.levelPercent, 0)));
             views.setTextViewText(R.id.charging_detail, chargingDetail(charging));
-            styleText(views, R.id.charging_headline, color, size);
-            styleText(views, R.id.charging_detail, color, size * 0.8f);
-            views.setViewVisibility(R.id.charging_usb, charging.usbData != null ? View.VISIBLE : View.GONE);
-            if (charging.usbData != null) {
+            boolean usb = charging.usbData != null;
+            // Shrink all lines together when they don't fit the widget's height (large text
+            // sizes or the system font scale). The top battery bar is always shown while plugged.
+            float fit = WidgetMode.fitScale(
+                    widgetHeightDp(context, widgetId) - BATTERY_BAR_DP - 2 * CONTENT_PADDING_DP,
+                    context.getResources().getConfiguration().fontScale,
+                    size, size * 0.8f, usb ? size * 0.8f : 0f);
+            styleText(views, R.id.charging_headline, color, size * fit);
+            styleText(views, R.id.charging_detail, color, size * 0.8f * fit);
+            views.setViewVisibility(R.id.charging_usb, usb ? View.VISIBLE : View.GONE);
+            if (usb) {
                 views.setTextViewText(R.id.charging_usb, charging.usbData);
-                styleText(views, R.id.charging_usb, color, size * 0.8f);
+                styleText(views, R.id.charging_usb, color, size * 0.8f * fit);
             }
             applyBell(context, views, widgetId, color, size);
         }

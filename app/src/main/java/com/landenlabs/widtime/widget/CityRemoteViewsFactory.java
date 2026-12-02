@@ -61,17 +61,20 @@ public class CityRemoteViewsFactory implements RemoteViewsService.RemoteViewsFac
 
     @Override
     public RemoteViews getViewAt(int position) {
-        RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_time_item);
         if (position < 0 || position >= entries.size()) {
-            return row;
+            return new RemoteViews(context.getPackageName(), R.layout.widget_time_item);
         }
-        CityEntry entry = entries.get(position);
+        return buildRow(context, entries.get(position));
+    }
 
+    /** One city row; also used inline (RemoteCollectionItems) by TimeWidgetProvider on API 31+. */
+    static RemoteViews buildRow(Context context, CityEntry entry) {
+        RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_time_item);
         row.setTextViewText(R.id.item_city_label, entry.label);
         row.setTextColor(R.id.item_city_label, entry.textColor);
         row.setTextViewTextSize(R.id.item_city_label, TypedValue.COMPLEX_UNIT_SP, entry.textSizeSp);
 
-        row.setTextViewText(R.id.item_city_time, formatTime(entry));
+        row.setTextViewText(R.id.item_city_time, formatTime(context, entry));
         row.setTextColor(R.id.item_city_time, entry.textColor);
         row.setTextViewTextSize(R.id.item_city_time, TypedValue.COMPLEX_UNIT_SP, entry.textSizeSp);
 
@@ -79,7 +82,7 @@ public class CityRemoteViewsFactory implements RemoteViewsService.RemoteViewsFac
         return row;
     }
 
-    private String formatTime(CityEntry entry) {
+    private static String formatTime(Context context, CityEntry entry) {
         try {
             ZoneId zoneId = ZoneId.of(entry.zoneId);
             ZonedDateTime now = ZonedDateTime.now(zoneId);

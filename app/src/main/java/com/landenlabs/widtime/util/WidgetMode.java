@@ -48,6 +48,28 @@ public final class WidgetMode {
         return temp ? BigBars.TEMPERATURE : BigBars.NONE;
     }
 
+    /**
+     * Line height as a multiple of the text size (font ascent + descent + padding). Measured on a
+     * Pixel: about 1.17 for the bold headline and 1.27 for regular text; the larger is used.
+     */
+    public static final float LINE_HEIGHT_FACTOR = 1.28f;
+
+    /**
+     * Factor (at most 1) to shrink stacked single-line texts so they fit {@code availableDp}.
+     * {@code fontScale} is the system font size setting, which multiplies every sp size.
+     * Returns 1 when the height is unknown (0 or less).
+     */
+    public static float fitScale(float availableDp, float fontScale, float... sizesSp) {
+        if (availableDp <= 0) {
+            return 1f;
+        }
+        float needed = 0;
+        for (float sp : sizesSp) {
+            needed += sp * fontScale * LINE_HEIGHT_FACTOR;
+        }
+        return needed <= availableDp ? 1f : availableDp / needed;
+    }
+
     /** Blends {@code argb} toward white by {@code fraction} (0 = unchanged, 1 = white); keeps alpha. */
     public static int blendTowardWhite(int argb, float fraction) {
         float f = Math.max(0f, Math.min(1f, fraction));
