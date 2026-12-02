@@ -467,6 +467,11 @@ public class WidgetConfigActivity extends AppCompatActivity implements CityListA
             if (checked) {
                 BootTone.preview(this); // Let the user hear the chime and its volume.
             }
+            // The boot chime is a notification sound (see BootTone).
+            if (checked && Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
             saved();
         });
         setUpWatch();

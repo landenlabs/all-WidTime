@@ -137,7 +137,7 @@ public class LauncherActivity extends AppCompatActivity {
         return labels.isEmpty() ? getString(R.string.launcher_widget_no_cities) : String.join(", ", labels);
     }
 
-    /** Same intent the widget's own tap uses (see TimeWidgetProvider). */
+    /** Same intent the widget popup's Settings button uses (see ActionOverlayActivity). */
     private void openSettings(int widgetId) {
         Intent intent = new Intent(this, WidgetConfigActivity.class);
         intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);

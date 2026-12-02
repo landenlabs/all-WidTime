@@ -3,6 +3,14 @@
 
     <style name="Theme.WidTime.Config" parent="Theme.WidTime" />
 
+    <!-- Widget shortcut popup: see-through window over the home screen (ActionOverlayActivity). -->
+    <style name="Theme.WidTime.Overlay" parent="Theme.WidTime">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
+
     <!-- Settings screen: tappable section header (title + chevron) that collapses its body. -->
     <style name="SectionHeaderStyle">
         <item name="android:layout_width">match_parent</item>

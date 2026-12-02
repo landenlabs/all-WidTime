@@ -22,6 +22,31 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- System screens offered by the widget's shortcut popup (ActionOverlayActivity), which
+             shows a button only when its screen exists on this device. -->
+        <intent>
+            <action android:name="android.settings.DATE_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.POWER_USAGE_SUMMARY" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.BATTERY_SAVER_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="com.android.settings.battery.action.POWER_USAGE_ADVANCED" />
+        </intent>
+        <intent>
+            <action android:name="com.google.android.settings.action.LAUNCH_POWER_USAGE_ADVANCED" />
+        </intent>
+        <intent>
+            <action android:name="com.google.android.settings.fuelgauge.batterysaver.AdaptiveBatteryTrampoline" />
+        </intent>
+        <!-- Samsung Device Care (battery page). -->
+        <package android:name="com.samsung.android.lool" />
     </queries>
 
     <application
@@ -78,6 +103,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Shortcut popup over the widget (any widget tap). Own task, finished as soon as the
+             user picks something or leaves, so it never shows up again on its own. -->
+        <activity
+            android:name=".ui.ActionOverlayActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.WidTime.Overlay" />
 
         <activity
             android:name=".ui.WidgetConfigActivity"

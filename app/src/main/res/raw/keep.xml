@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shrinkResources: boot_chime is only referenced by name (the "Restart chime" notification
+     channel's android.resource://…/raw/boot_chime URI in BootTone), so keep it explicitly. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/boot_chime" />

@@ -21,7 +21,7 @@ import android.widget.RemoteViews;
 import com.landenlabs.widtime.R;
 import com.landenlabs.widtime.alerts.ChargeAlerts;
 import com.landenlabs.widtime.model.CityEntry;
-import com.landenlabs.widtime.ui.WidgetConfigActivity;
+import com.landenlabs.widtime.ui.ActionOverlayActivity;
 import com.landenlabs.widtime.util.BatteryStatus;
 import com.landenlabs.widtime.util.BatteryTemp;
 import com.landenlabs.widtime.util.ChargeLogic;
@@ -96,15 +96,12 @@ public class TimeWidgetProvider extends AppWidgetProvider {
         views.setRemoteAdapter(R.id.widget_list, serviceIntent);
         views.setEmptyView(R.id.widget_list, R.id.widget_empty_view);
 
-        Intent configIntent = new Intent(context, WidgetConfigActivity.class);
-        configIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
-        configIntent.setData(Uri.parse("widtime://configure/" + widgetId));
-        PendingIntent configPendingIntent = PendingIntent.getActivity(
-                context, widgetId, configIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        views.setOnClickPendingIntent(R.id.widget_root, configPendingIntent);
-        views.setOnClickPendingIntent(R.id.widget_empty_view, configPendingIntent);
-        views.setPendingIntentTemplate(R.id.widget_list, configPendingIntent);
+        // Any tap (cities, battery bars, charging text) opens the shortcut popup: this widget's
+        // settings plus the device's battery screens. The alarm panel and bell keep their own.
+        PendingIntent actionsIntent = ActionOverlayActivity.pendingIntent(context, widgetId);
+        views.setOnClickPendingIntent(R.id.widget_root, actionsIntent);
+        views.setOnClickPendingIntent(R.id.widget_empty_view, actionsIntent);
+        views.setPendingIntentTemplate(R.id.widget_list, actionsIntent);
         views.setOnClickPendingIntent(R.id.alarm_panel, ChargeAlerts.alarmActivityIntent(context));
         views.setOnClickPendingIntent(R.id.charging_bell, ChargeAlerts.toggleMuteIntent(context));
 

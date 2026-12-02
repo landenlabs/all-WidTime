@@ -41,7 +41,11 @@
     <string name="low_battery_alert_label">Alert when battery is below 20%</string>
     <string name="low_battery_alert_help">Sounds once when the battery drops below 20% while unplugged. It won\'t sound again until the battery has been charged above 30%. Uses the notification volume; vibrates instead when the phone is on vibrate, and stays quiet on silent. Set per widget: sounds once if any widget has it on.</string>
     <string name="boot_tone_label">Chime when the phone has started</string>
-    <string name="boot_tone_help">After a restart, plays a short chime once the phone reaches the lock screen and is ready to use. Uses the notification volume, so it is silent on vibrate or silent. Set per widget: plays once if any widget has it on.</string>
+    <string name="boot_tone_help">After a restart, plays a short chime once the phone reaches the lock screen and is ready to use, with a brief \"Phone restarted\" notification. Uses the notification volume, so it is silent on vibrate, silent or Do Not Disturb; the sound can be changed in the \"Restart chime\" notification settings. Needs notifications allowed. Set per widget: plays once if any widget has it on.</string>
+    <string name="channel_boot_chime">Restart chime</string>
+    <string name="channel_boot_chime_desc">Short chime when the phone has restarted and is ready to use</string>
+    <string name="boot_chime_title">Phone restarted</string>
+    <string name="boot_chime_text">Ready to use</string>
     <string name="watch_heading">Galaxy Watch</string>
     <string name="show_watch_battery_label">Show watch battery on the widget</string>
     <string name="watch_full_alert_label">Notify when the watch is fully charged</string>
@@ -161,11 +165,23 @@
     <string name="launcher_version">Version %1$s</string>
     <string name="launcher_intro">All World Time is a home screen widget. It shows the time in the cities you choose, with optional battery bars and charging alerts.</string>
     <string name="launcher_add_widget">Add widget to home screen</string>
-    <string name="launcher_how_to_add">Or long-press your home screen, tap Widgets, and drag all World Time onto the screen. Its settings open when you add it, and any time you tap the widget.</string>
+    <string name="launcher_how_to_add">Or long-press your home screen, tap Widgets, and drag all World Time onto the screen. Its settings open when you add it. Tap the widget any time for its settings and battery shortcuts.</string>
     <string name="launcher_your_widgets">Your widgets</string>
     <string name="launcher_no_widgets">No widgets on the home screen yet.</string>
     <string name="launcher_widget_item">Widget %1$d: %2$s</string>
     <string name="launcher_widget_no_cities">no cities</string>
+
+    <!-- Widget shortcut popup (ActionOverlayActivity). Short: shown under 28dp icons. -->
+    <string name="action_settings">Settings</string>
+    <string name="action_date_time">Time</string>
+    <string name="action_battery">Battery</string>
+    <string name="action_device_care">Care</string>
+    <string name="action_battery_history">History</string>
+    <string name="action_battery_saver">Saver</string>
+    <string name="action_adaptive_battery">Adaptive</string>
+    <string name="action_battery_apps">Apps</string>
+    <string name="action_close">Close</string>
+    <string name="action_unavailable">That screen is not available on this device</string>
 
     <!-- Settings screen: copyright section -->
     <string name="section_copyright">Copyright</string>
