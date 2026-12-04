@@ -473,7 +473,7 @@ public final class ChargeAlerts {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setOngoing(true)
                 .setContentIntent(open)
-                .setFullScreenIntent(open, true)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .addAction(0, context.getString(R.string.stop_alarm), stop);
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ALARM, builder.build());
     }
