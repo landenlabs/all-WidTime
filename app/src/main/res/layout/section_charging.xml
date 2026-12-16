@@ -30,9 +30,20 @@
         android:orientation="vertical">
 
         <CheckBox
+            android:id="@+id/show_charging_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/show_charging_info_label" />
+
+        <TextView
+            style="@style/HelpTextStyle"
+            android:text="@string/show_charging_info_help" />
+
+        <CheckBox
             android:id="@+id/charge_alerts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:text="@string/charge_alerts_label" />
 
         <TextView

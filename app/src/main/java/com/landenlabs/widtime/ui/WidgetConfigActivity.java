@@ -83,6 +83,7 @@ public class WidgetConfigActivity extends AppCompatActivity implements CityListA
     private CheckBox showTimeLeftBar;
     private CheckBox showTempBar;
     private CheckBox lowBatteryAlert;
+    private CheckBox showChargingInfo;
     private CheckBox chargeAlerts;
     private Spinner speakStep;
     private CheckBox bootTone;
@@ -438,6 +439,14 @@ public class WidgetConfigActivity extends AppCompatActivity implements CityListA
     }
 
     private void setUpCharging() {
+        showChargingInfo = findViewById(R.id.show_charging_info);
+        showChargingInfo.setOnCheckedChangeListener((b, checked) -> {
+            if (binding) {
+                return;
+            }
+            WidgetPrefs.setShowChargingInfo(this, widgetId, checked);
+            saved();
+        });
         chargeAlerts = findViewById(R.id.charge_alerts);
         exactAlarmRow = findViewById(R.id.exact_alarm_row);
         chargeAlerts.setOnCheckedChangeListener((b, checked) -> {
@@ -645,6 +654,9 @@ public class WidgetConfigActivity extends AppCompatActivity implements CityListA
         battery.done();
 
         SectionSummary charging = SectionSummary.begin(findViewById(R.id.charging_summary));
+        if (showChargingInfo.isChecked()) {
+            charging.icon(R.drawable.ic_battery_full, R.string.show_charging_info_label);
+        }
         if (chargeAlerts.isChecked()) {
             charging.icon(R.drawable.ic_graphic_eq, R.string.charge_alerts_label);
         }
@@ -688,6 +700,7 @@ public class WidgetConfigActivity extends AppCompatActivity implements CityListA
             showTimeLeftBar.setChecked(WidgetPrefs.getShowTimeLeftBar(this, widgetId));
             showTempBar.setChecked(WidgetPrefs.getShowTempBar(this, widgetId));
             lowBatteryAlert.setChecked(ChargeAlerts.isLowBatteryAlertEnabled(this, widgetId));
+            showChargingInfo.setChecked(WidgetPrefs.getShowChargingInfo(this, widgetId));
             chargeAlerts.setChecked(ChargeAlerts.isEnabled(this, widgetId));
             speakStep.setSelection(speakStepIndex(ChargeAlerts.getSpeakStep(this, widgetId)), false);
             bootTone.setChecked(BootTone.isEnabled(this, widgetId));

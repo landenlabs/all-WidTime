@@ -185,8 +185,14 @@ public class TimeWidgetProvider extends AppWidgetProvider {
                                           BatteryStatus status, ChargingInfo charging, boolean alarm) {
         List<CityEntry> visible = WidgetPrefs.getVisibleCities(context, widgetId);
 
-        // Big-bar mode replaces the whole widget, charging or not; only the unplug alarm wins.
-        WidgetMode.BigBars big = alarm ? WidgetMode.BigBars.NONE : WidgetMode.bigBars(visible.size(),
+        // While charging (if the widget shows charging info) the charging panel replaces the
+        // cities or the big bars, in every layout. At 100% the charge is done: back to the normal
+        // look (the top battery bar stays while plugged). The unplug alarm wins over both.
+        boolean showCharging = !alarm && charging.plugged && !ChargeLogic.isFull(charging.levelPercent)
+                && WidgetPrefs.getShowChargingInfo(context, widgetId);
+
+        // Big-bar mode replaces the whole widget unless the alarm or charging panel is up.
+        WidgetMode.BigBars big = alarm || showCharging ? WidgetMode.BigBars.NONE : WidgetMode.bigBars(visible.size(),
                 WidgetPrefs.getShowBatteryBar(context, widgetId),
                 WidgetPrefs.getShowTimeLeftBar(context, widgetId),
                 WidgetPrefs.getShowTempBar(context, widgetId),
@@ -208,8 +214,6 @@ public class TimeWidgetProvider extends AppWidgetProvider {
 
         applyBatteryBars(context, views, widgetId, status, charging.plugged);
 
-        // At 100% the charge is done: back to the clocks (the battery bar stays while plugged).
-        boolean showCharging = !alarm && charging.plugged && !ChargeLogic.isFull(charging.levelPercent);
         views.setViewVisibility(R.id.alarm_panel, alarm ? View.VISIBLE : View.GONE);
         views.setViewVisibility(R.id.charging_panel, showCharging ? View.VISIBLE : View.GONE);
         views.setViewVisibility(R.id.city_area, alarm || showCharging ? View.GONE : View.VISIBLE);

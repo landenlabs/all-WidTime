@@ -33,6 +33,7 @@ public final class WidgetPrefs {
     private static final String KEY_SHOW_TIME_LEFT_BAR = "show_time_left_bar";
     private static final String KEY_SHOW_TEMP_BAR = "show_temp_bar";
     private static final String KEY_CHARGE_ALERTS = "charge_alerts";
+    private static final String KEY_SHOW_CHARGING_INFO = "show_charging_info";
     private static final String KEY_SPEAK_STEP = "speak_step";
     private static final String KEY_BOOT_TONE = "boot_tone";
     private static final String KEY_LOW_BATTERY_ALERT = "low_battery_alert";
@@ -188,6 +189,15 @@ public final class WidgetPrefs {
 
     public static void setSpeakStep(Context context, int widgetId, int step) {
         prefs(context, widgetId).edit().putInt(KEY_SPEAK_STEP, Math.max(step, 0)).apply();
+    }
+
+    /** While charging, show level, speed, current and USB data in place of the widget's content; on by default. */
+    public static boolean getShowChargingInfo(Context context, int widgetId) {
+        return prefs(context, widgetId).getBoolean(KEY_SHOW_CHARGING_INFO, true);
+    }
+
+    public static void setShowChargingInfo(Context context, int widgetId, boolean show) {
+        prefs(context, widgetId).edit().putBoolean(KEY_SHOW_CHARGING_INFO, show).apply();
     }
 
     /** Chime once the phone has restarted (BootTone); off by default. */
